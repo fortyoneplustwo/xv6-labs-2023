@@ -84,6 +84,8 @@ testcall() {
     exit(1);
   }
 
+  printf("done test call part 1\n");
+
   if (sysinfo((struct sysinfo *) 0xeaeb0b5b00002f5e) !=  0xffffffffffffffff) {
     printf("FAIL: sysinfo succeeded with bad argument\n");
     exit(1);

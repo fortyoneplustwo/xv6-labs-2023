@@ -80,3 +80,15 @@ kalloc(void)
     memset((char*)r, 5, PGSIZE); // fill with junk
   return (void*)r;
 }
+
+// Returns the amount of free memory
+uint64 
+kmemrem() {
+  struct run *r = kmem.freelist;
+  int npages = 0;
+  while (r) {
+    npages++;
+    r = r->next;
+  }
+  return npages * PGSIZE;
+}
