@@ -75,6 +75,34 @@ int
 sys_pgaccess(void)
 {
   // lab pgtbl: your code here.
+
+  // use walk to find the PTEs of npages
+  // then check access bits and record to abits
+  // finally reset PTE_A
+  // call sfence to clear TLB
+
+  uint64 targetaddr, abitsaddr;
+  int npages;
+  unsigned int abits = 0;
+  struct proc *p = myproc();
+
+  argaddr(0, &targetaddr);
+  argint(1, &npages);
+  argaddr(2, &abitsaddr);
+
+  for (int i = 0; i < npages; i++) {
+    pte_t *pte = walk(p->pagetable, targetaddr + (PGSIZE*i), 0);
+    if (PTE_FLAGS(*pte) & PTE_A) {
+      abits |= 1 << i;
+    }
+  }
+  if (abits != 0) {
+    sfence_vma();
+  }
+  if (copyout(p->pagetable, abitsaddr, (char *)&abits, sizeof abits) == -1) {
+    return -1;
+  }
+
   return 0;
 }
 #endif
