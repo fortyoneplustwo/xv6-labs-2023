@@ -51,6 +51,8 @@ sys_sbrk(void)
 uint64
 sys_sleep(void)
 {
+  backtrace();
+
   int n;
   uint ticks0;
 
@@ -90,4 +92,39 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_sigreturn(void) {
+  return 0;
+}
+
+uint64
+sys_sigalarm(void) {
+  //TODO
+  //get args
+  int ticks;
+  argint(0, &ticks);
+
+  uint64 handler_addr;
+  argaddr(1, &handler_addr);
+
+  // get cur proc
+  struct proc *curproc = myproc();
+
+  // modify its struct
+  curproc->tickslimit = ticks;
+  curproc->nticks_since_alarm = 0;
+  // maybe check it's legal?
+  curproc->handler = (void *)handler_addr;
+
+
+
+
+
+
+
+
+
+  return 0;
 }

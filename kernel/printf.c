@@ -59,6 +59,31 @@ printptr(uint64 x)
     consputc(digits[x >> (sizeof(uint64) * 8 - 4)]);
 }
 
+void 
+backtrace(void) 
+{
+  /************************
+   ----------
+   |        |    <- old sp, fp
+   ----------
+   | ra     |
+   ----------
+   | old fp |     <- new sp
+   ----------
+  ************************/
+  
+  uint64 fp = r_fp();
+
+  uint64 page_end = PGROUNDUP(fp);
+
+  do {
+    printf("%p\n", *(uint64 *)(fp - 8UL));
+    uint64 old_fp = *(uint64 *)(fp - 16UL);
+    fp = old_fp;
+  } while (fp < page_end);
+}
+
+
 // Print to the console. only understands %d, %x, %p, %s.
 void
 printf(char *fmt, ...)
