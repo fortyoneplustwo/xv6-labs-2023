@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "kernel/defs.h"
 
 struct cpu cpus[NCPU];
 
@@ -129,6 +130,9 @@ found:
   p->nticks_since_alarm = 0;
   p->tickslimit = 0;
   p->handler = 0;
+  memset(&p->trapframe_copy, 0, sizeof(p->trapframe_copy));
+  // p->epc_before_interupt = 0;
+  p->is_running_handler = 0;
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){

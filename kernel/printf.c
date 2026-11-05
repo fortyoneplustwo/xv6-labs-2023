@@ -59,6 +59,21 @@ printptr(uint64 x)
     consputc(digits[x >> (sizeof(uint64) * 8 - 4)]);
 }
 
+// Kevan's implementation
+// void
+// backtrace(void)
+// {
+//   printf("backtrace:\n");
+//   uint64 orig_fp = r_fp();
+//   uint64 fp = orig_fp;
+//   while (PGROUNDDOWN(fp) == PGROUNDDOWN(orig_fp)) {
+//     uint64 ra = ((uint64 ) fp - 1);
+//     printf("%p\n", ra);
+//     fp = ((uint64 ) fp - 2);
+//   }
+// }
+
+
 void 
 backtrace(void) 
 {

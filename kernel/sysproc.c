@@ -96,35 +96,24 @@ sys_uptime(void)
 
 uint64
 sys_sigreturn(void) {
-  return 0;
+  struct proc* p = myproc();
+  *(p->trapframe) = p->trapframe_copy;
+  p->is_running_handler = 0;
+  return p->trapframe->a0;
 }
 
 uint64
 sys_sigalarm(void) {
-  //TODO
-  //get args
   int ticks;
-  argint(0, &ticks);
-
   uint64 handler_addr;
+
+  argint(0, &ticks);
   argaddr(1, &handler_addr);
 
-  // get cur proc
   struct proc *curproc = myproc();
-
-  // modify its struct
   curproc->tickslimit = ticks;
   curproc->nticks_since_alarm = 0;
-  // maybe check it's legal?
   curproc->handler = (void *)handler_addr;
-
-
-
-
-
-
-
-
 
   return 0;
 }

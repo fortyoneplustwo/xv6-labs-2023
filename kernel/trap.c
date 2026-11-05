@@ -78,16 +78,9 @@ usertrap(void)
 
   // give up the CPU if this is a timer interrupt.
   if(which_dev == 2) {
-    // TODO: update tick here
-    //
-    // assume: we have numticks per process
-    // identify curproc
-    // read 
-    // increment
-    
-    // update the proc's tickcount
-    p->nticks_since_alarm++;
-
+    if (!p->is_running_handler) {
+      p->nticks_since_alarm++;
+    }
     yield();
   }
 
@@ -100,17 +93,13 @@ usertrap(void)
 void
 usertrapret(void)
 {
-  // NOTE: can do alarm handling here
-
   struct proc *p = myproc();
-
-  // should we call handler
   if (p->tickslimit != 0 && p->nticks_since_alarm >= p->tickslimit) {
     p->nticks_since_alarm = 0;
-    // update pc
-    p->trapframe->epc = (uint64)p->handler;
+    p->trapframe_copy = *(p->trapframe);
+    p->trapframe->epc = (uint64)p->handler; 
+    p->is_running_handler = 1;
   }
-  // if so, update p->trapframe->pc
 
   // we're about to switch the destination of traps from
   // kerneltrap() to usertrap(), so turn off interrupts until
